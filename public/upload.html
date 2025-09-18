@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AdArt — Upload</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">AdArt</div>
+      <div class="nav-links">
+        <a data-nav="home" href="/">Home</a>
+        <a data-nav="gallery" href="/gallery.html">Gallery</a>
+        <a data-nav="upload" href="/upload.html">Upload</a>
+        <a data-nav="cart" href="/cart.html">Cart</a>
+        <button id="darkToggle" class="btn">🌓</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Upload Artwork (Admin)</h1>
+
+    <form id="f" style="display:grid; gap:12px; max-width:560px;">
+      <input class="input" type="password" id="adminToken" placeholder="Admin Token (from .env)" required />
+      <input class="input" type="text" id="title" placeholder="Title" required />
+      <input class="input" type="number" id="price" placeholder="Price (INR)" required />
+      <input class="input" type="text" id="category" placeholder="Category (e.g. Sketch, Portrait, Abstract)" />
+      <textarea class="input" id="description" placeholder="Description"></textarea>
+      <input class="input" type="number" id="stock" placeholder="Stock (default 10)" />
+      <input class="input" type="file" id="image" accept="image/*" required />
+      <button class="btn btn-primary" type="submit">Upload</button>
+    </form>
+
+    <h2 style="margin-top:32px;">Manage</h2>
+    <div id="list" class="grid"></div>
+  </main>
+
+  <footer class="footer">© <span id="year"></span> AdArt</footer>
+
+  <script type="module">
+    import { uploadArtwork, fetchArtworks, toggleFeatured, deleteArtwork } from './js/api.js';
+    import { moneyINR, el, setActiveNav, bindDarkModeToggle } from './js/ui.js';
+
+    setActiveNav('upload');
+    bindDarkModeToggle();
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const form = document.getElementById('f');
+    const listWrap = document.getElementById('list');
+
+    function row(a, adminToken) {
+      const node = el(`
+        <div class="card">
+          <img src="${a.imageUrl}" alt="${a.title}" />
+          <div class="card-body">
+            <div class="card-title">${a.title}</div>
+            <div class="card-meta"><span>${a.category || ''}</span><b>${moneyINR(a.price)}</b></div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button class="btn" data-feature="${a.id}">${a.featured ? 'Unfeature' : 'Feature'}</button>
+              <button class="btn" data-delete="${a.id}">Delete</button>
+            </div>
+          </div>
+        </div>
+      `);
+      node.querySelector(`[data-feature="${a.id}"]`).addEventListener('click', async () => {
+        await toggleFeatured(a.id, adminToken);
+        load(); // refresh
+      });
+      node.querySelector(`[data-delete="${a.id}"]`).addEventListener('click', async () => {
+        if (!confirm('Delete this artwork?')) return;
+        await deleteArtwork(a.id, adminToken);
+        load();
+      });
+      return node;
+    }
+
+    async function load() {
+      const items = await fetchArtworks();
+      listWrap.innerHTML = '';
+      items.sort((a,b) => b.createdAt - a.createdAt).forEach(a => {
+        listWrap.appendChild(row(a, document.getElementById('adminToken').value));
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const adminToken = document.getElementById('adminToken').value.trim();
+      const title = document.getElementById('title').value.trim();
+      const price = document.getElementById('price').value;
+      const category = document.getElementById('category').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const stock = document.getElementById('stock').value;
+      const file = document.getElementById('image').files[0];
+
+      try {
+        await uploadArtwork({ file, title, price, category, description, stock, adminToken });
+        form.reset();
+        alert('Uploaded!');
+        await load();
+      } catch (e) {
+        alert('Upload failed. Check admin token and file.');
+      }
+    });
+
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AdArt — Checkout</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">AdArt</div>
+      <div class="nav-links">
+        <a data-nav="home" href="/">Home</a>
+        <a data-nav="gallery" href="/gallery.html">Gallery</a>
+        <a data-nav="upload" href="/upload.html">Upload</a>
+        <a data-nav="cart" href="/cart.html">Cart</a>
+        <button id="darkToggle" class="btn">🌓</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Checkout</h1>
+    <p>Total Amount: <strong id="amount">₹0</strong></p>
+    <button id="payBtn" class="btn btn-primary">Pay with Razorpay</button>
+    <p class="badge" style="margin-top:12px;">Note: Using test mode until you add live keys.</p>
+  </main>
+
+  <footer class="footer">© <span id="year"></span> AdArt</footer>
+
+  <script type="module">
+    import { setActiveNav, bindDarkModeToggle } from './js/ui.js';
+    setActiveNav('cart');
+    bindDarkModeToggle();
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+  <script type="module" src="/js/checkout.js"></script>
+</body>
+</html>

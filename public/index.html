@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AdArt — Modern Art Store</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">AdArt</div>
+      <div class="nav-links">
+        <a data-nav="home" href="/">Home</a>
+        <a data-nav="gallery" href="/gallery.html">Gallery</a>
+        <a data-nav="upload" href="/upload.html">Upload</a>
+        <a data-nav="cart" href="/cart.html">Cart</a>
+        <button id="darkToggle" class="btn">🌓</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Sell your drawings with style.</h1>
+        <p>Showcase, share, and sell your art. AdArt gives you a beautiful gallery, fast checkout, and tools you control.</p>
+        <div style="display:flex; gap:12px; margin-top:16px;">
+          <a class="btn btn-primary" href="/gallery.html">Explore Gallery</a>
+          <a class="btn" href="/upload.html">Upload Artwork</a>
+        </div>
+        <p id="paidBanner" class="badge" style="display:none; margin-top:16px;">Payment successful 🎉</p>
+      </div>
+      <div class="hero-card">
+        <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=1400&auto=format&fit=crop" alt="Hero Art" />
+      </div>
+    </section>
+
+    <section>
+      <h2>Featured</h2>
+      <div id="featured" class="grid" style="margin-top:12px;"></div>
+    </section>
+  </main>
+
+  <footer class="footer">© <span id="year"></span> AdArt • Made for artists</footer>
+
+  <script type="module">
+    import { fetchArtworks } from './js/api.js';
+    import { moneyINR, el, setActiveNav, bindDarkModeToggle } from './js/ui.js';
+    setActiveNav('home');
+    bindDarkModeToggle();
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('paid') === '1') {
+      document.getElementById('paidBanner').style.display = 'inline-block';
+    }
+
+    const featuredWrap = document.getElementById('featured');
+
+    function card(a) {
+      return el(`
+        <a class="card" href="/gallery.html#${a.id}" aria-label="${a.title}">
+          <img src="${a.imageUrl}" alt="${a.title}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">${a.title}</div>
+            <div class="card-meta">
+              <span class="badge">${a.category || 'General'}</span>
+              <span><strong>${moneyINR(a.price)}</strong></span>
+            </div>
+          </div>
+        </a>
+      `);
+    }
+
+    (async () => {
+      const list = await fetchArtworks();
+      const featured = list.filter(a => a.featured).slice(0, 8);
+      if (featured.length === 0) {
+        featuredWrap.innerHTML = '<p class="badge">No featured artworks yet. Mark some as featured from Upload page.</p>';
+        return;
+      }
+      featured.forEach(a => featuredWrap.appendChild(card(a)));
+    })();
+  </script>
+</body>
+</html>

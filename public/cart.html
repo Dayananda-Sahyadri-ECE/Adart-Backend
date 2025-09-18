@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AdArt — Cart</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">AdArt</div>
+      <div class="nav-links">
+        <a data-nav="home" href="/">Home</a>
+        <a data-nav="gallery" href="/gallery.html">Gallery</a>
+        <a data-nav="upload" href="/upload.html">Upload</a>
+        <a data-nav="cart" href="/cart.html">Cart</a>
+        <button id="darkToggle" class="btn">🌓</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Your Cart</h1>
+    <div id="items" class="grid"></div>
+    <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:16px;">
+      <div id="total" class="badge">Total: ₹0</div>
+      <a class="btn btn-primary" id="checkoutBtn" href="/checkout.html">Checkout</a>
+      <button class="btn" id="clearBtn">Clear</button>
+    </div>
+  </main>
+
+  <footer class="footer">© <span id="year"></span> AdArt</footer>
+
+  <script type="module">
+    import { Store } from './js/store.js';
+    import { moneyINR, el, setActiveNav, bindDarkModeToggle } from './js/ui.js';
+
+    setActiveNav('cart');
+    bindDarkModeToggle();
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const itemsWrap = document.getElementById('items');
+    const totalEl = document.getElementById('total');
+    const clearBtn = document.getElementById('clearBtn');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+
+    function row(c) {
+      const node = el(`
+        <div class="card">
+          <img src="${c.imageUrl}" alt="${c.title}" />
+          <div class="card-body">
+            <div class="card-title">${c.title}</div>
+            <div class="card-meta"><span>Qty</span>
+              <input type="number" min="1" value="${c.qty}" data-qty="${c.id}" class="input" style="width:80px;">
+            </div>
+            <div class="card-meta"><span>Price</span><b>${moneyINR(c.price)}</b></div>
+            <button class="btn" data-remove="${c.id}" style="margin-top:8px;">Remove</button>
+          </div>
+        </div>
+      `);
+      node.querySelector(`[data-remove="${c.id}"]`).addEventListener('click', () => {
+        Store.removeFromCart(c.id);
+        render();
+      });
+      node.querySelector(`[data-qty="${c.id}"]`).addEventListener('change', (e) => {
+        const qty = Math.max(1, Number(e.target.value || 1));
+        Store.updateQty(c.id, qty);
+        render();
+      });
+      return node;
+    }
+
+    function render() {
+      const cart = Store.getCart();
+      itemsWrap.innerHTML = '';
+      cart.forEach(c => itemsWrap.appendChild(row(c)));
+      const totalPaise = Store.totalPaise();
+      totalEl.textContent = `Total: ${moneyINR(totalPaise/100)}`;
+      checkoutBtn.style.display = totalPaise >= 100 ? 'inline-flex' : 'none';
+    }
+
+    clearBtn.addEventListener('click', () => { Store.clearCart(); render(); });
+    render();
+  </script>
+</body>
+</html>

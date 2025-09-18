@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AdArt — Gallery</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">AdArt</div>
+      <div class="nav-links">
+        <a data-nav="home" href="/">Home</a>
+        <a data-nav="gallery" href="/gallery.html">Gallery</a>
+        <a data-nav="upload" href="/upload.html">Upload</a>
+        <a data-nav="cart" href="/cart.html">Cart</a>
+        <button id="darkToggle" class="btn">🌓</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Gallery</h1>
+    <div class="toolbar">
+      <input id="q" class="input" placeholder="Search title or description..." />
+      <select id="cat">
+        <option value="">All Categories</option>
+      </select>
+      <select id="sort">
+        <option value="new">Newest</option>
+        <option value="priceLow">Price: Low → High</option>
+        <option value="priceHigh">Price: High → Low</option>
+      </select>
+    </div>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <footer class="footer">© <span id="year"></span> AdArt</footer>
+
+  <script type="module">
+    import { fetchArtworks } from './js/api.js';
+    import { Store } from './js/store.js';
+    import { moneyINR, el, setActiveNav, bindDarkModeToggle } from './js/ui.js';
+
+    setActiveNav('gallery');
+    bindDarkModeToggle();
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const q = document.getElementById('q');
+    const cat = document.getElementById('cat');
+    const sort = document.getElementById('sort');
+    const grid = document.getElementById('grid');
+
+    function card(a) {
+      const node = el(`
+        <div class="card" id="${a.id}">
+          <img src="${a.imageUrl}" alt="${a.title}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">${a.title}</div>
+            <div style="display:flex; gap:8px; align-items:center; justify-content:space-between;">
+              <span class="badge">${a.category || 'General'}</span>
+              <strong>${moneyINR(a.price)}</strong>
+            </div>
+            <p style="color:var(--muted); margin:8px 0 12px;">${a.description || ''}</p>
+            <button class="btn btn-primary" data-add="${a.id}">Add to Cart</button>
+          </div>
+        </div>
+      `);
+      const btn = node.querySelector(`[data-add="${a.id}"]`);
+      btn.addEventListener('click', () => {
+        Store.addToCart({ id: a.id, title: a.title, price: a.price, imageUrl: a.imageUrl });
+        btn.textContent = 'Added ✓';
+        setTimeout(() => (btn.textContent = 'Add to Cart'), 1200);
+      });
+      return node;
+    }
+
+    function render(list) {
+      grid.innerHTML = '';
+      if (list.length === 0) {
+        grid.innerHTML = '<p class="badge">No artworks match your filters.</p>';
+        return;
+      }
+      list.forEach(a => grid.appendChild(card(a)));
+    }
+
+    function apply(list) {
+      const needle = (q.value || '').toLowerCase().trim();
+      let out = list.filter(a =>
+        (!cat.value || a.category === cat.value) &&
+        (!needle || (a.title?.toLowerCase().includes(needle) || a.description?.toLowerCase().includes(needle)))
+      );
+      if (sort.value === 'new') out = out.sort((a,b) => b.createdAt - a.createdAt);
+      if (sort.value === 'priceLow') out = out.sort((a,b) => a.price - b.price);
+      if (sort.value === 'priceHigh') out = out.sort((a,b) => b.price - a.price);
+      render(out);
+    }
+
+    (async () => {
+      const list = await fetchArtworks();
+
+      // categories
+      const cats = Array.from(new Set(list.map(a => a.category).filter(Boolean))).sort();
+      cats.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = c;
+        cat.appendChild(opt);
+      });
+
+      q.addEventListener('input', () => apply(list));
+      cat.addEventListener('change', () => apply(list));
+      sort.addEventListener('change', () => apply(list));
+
+      apply(list);
+
+      // anchor jump if navigated from home
+      const hash = window.location.hash.replace('#','');
+      if (hash) {
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    })();
+  </script>
+</body>
+</html>

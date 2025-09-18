@@ -1,0 +1,35 @@
+[
+  {
+    "id": "8d982e37-8c98-411d-9c26-70404035739a",
+    "title": "Twin Birds in Bloom",
+    "price": 50,
+    "category": "Freehand Drawing",
+    "description": "A vibrant, symmetrical artwork featuring two stylized birds facing each other, painted in vivid gradients against a deep black background. The piece represents balance, harmony, and the beauty of nature expressed through bold colors and smooth curves.",
+    "imageUrl": "/uploads/1757355671247-830037732.jpg",
+    "stock": 10,
+    "createdAt": 1757355671250,
+    "featured": false
+  },
+  {
+    "id": "1f6dce02-2362-4ece-ae7b-394a84b537f1",
+    "title": "Pencil Sketch of Da Ra Bendre",
+    "price": 200,
+    "category": "Sketch",
+    "description": "A hand-drawn pencil sketch of the renowned Kannada poet Da Ra Bendre. Created using the grid method for accuracy, with expressive shading and fine details.",
+    "imageUrl": "/uploads/1757356222875-240252353.jpg",
+    "stock": 10,
+    "createdAt": 1757356222878,
+    "featured": false
+  },
+  {
+    "id": "ad57d076-2657-445f-8122-1aeb399ace06",
+    "title": "Colorful Mandala Design",
+    "price": 80,
+    "category": "Mandala",
+    "description": "A vibrant hand-drawn mandala filled with geometric shapes in blue, pink, and red. Represents harmony, creativity, and balance.",
+    "imageUrl": "/uploads/1757356340181-312258917.jpg",
+    "stock": 10,
+    "createdAt": 1757356340184,
+    "featured": false
+  }
+]
